@@ -1,5 +1,7 @@
 # Blog API
 
+For checked Windows setup instructions, required accounts, and known deployment limitations, see [SETUP.md](SETUP.md). Copy [.env.example](.env.example) to `.env` and supply your own values.
+
 A robust and secure RESTful API for a blogging platform built with Express.js, TypeScript, and MongoDB. The codebase demonstrates modern backend practices including user authentication, role‑based access control, token management, validation, and structured logging.
 
 ## 🌟 Key Features
@@ -33,9 +35,11 @@ A robust and secure RESTful API for a blogging platform built with Express.js, T
 
 ## 📋 Prerequisites
 
-- **Node.js** v16+
-- **npm** v7+
+- **Node.js** 24 LTS, or Node.js 22.12.0+ on the 22.x release line
+- **npm** bundled with your Node.js installation
 - **MongoDB** (local or Atlas)
+- **Cloudinary** credentials for blog image operations
+- **Better Stack Logs (Logtail)** credentials when running in production
 
 ## 🚀 Installation
 
@@ -46,9 +50,9 @@ A robust and secure RESTful API for a blogging platform built with Express.js, T
    ```
 2. Install dependencies:
    ```bash
-   npm install
+   npm ci
    ```
-3. Create a `.env` file (see configuration section below).
+3. Copy `.env.example` to `.env`, then fill in your MongoDB URI and two unique JWT secrets (see [SETUP.md](SETUP.md)). Supply Cloudinary credentials to use blog image operations.
 4. Start development server:
    ```bash
    npm run dev
@@ -70,13 +74,18 @@ A robust and secure RESTful API for a blogging platform built with Express.js, T
 | `JWT_REFRESH_SECRET`   | Secret used to sign refresh tokens                                 | —               | Yes      |
 | `ACCESS_TOKEN_EXPIRES` | Token lifetime (e.g. "15m", "1h")                              | —               | Yes      |
 | `REFRESH_TOKEN_EXPIRES`| Refresh token lifetime (e.g. "7d")                               | —               | Yes      |
-| `WHITELIST_ADMIN_MAILS`| Comma‑separated emails allowed to register as admin                | see config.ts   | No       |
+| `WHITELIST_ADMIN_MAILS`| Comma-separated emails allowed to register as admin                | Empty (admin signup disabled) | No |
+| `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name | None | For blog images |
+| `CLOUDINARY_API_KEY` | Cloudinary API key | None | For blog images |
+| `CLOUDINARY_API_SECRET` | Cloudinary API secret | None | For blog images |
+| `LOGTAIL_SOURCE_TOKEN` | Better Stack Logs source token | None | Production only |
+| `LOGTAIL_INGESTING_HOST` | Better Stack ingesting hostname, without scheme or path | None | Production only |
 
 > **Note:** The `.env.example` file provides a template for required values.
 
 ### CORS
 
-Allowed origins are defined in `config.WHITELIST_ORIGINS`. Modify as needed.
+Allowed origins come from `WHITELIST_ORIGINS` in `.env`. Development allows all origins; the allowlist is enforced outside development. See [SETUP.md](SETUP.md) for browser cookie considerations.
 
 ### Admin Registration
 
@@ -155,7 +164,8 @@ Access tokens are sent in `Authorization: Bearer <token>` header. Refresh tokens
 
 ### Health
 
-`GET /`  
+`GET /api/v1/`
+
 Returns basic status JSON `{ message, status, version, timestamp }`.
 
 ## 💻 Development
@@ -166,11 +176,13 @@ Returns basic status JSON `{ message, status, version, timestamp }`.
 - `npm run format` – format source with Prettier
 - `npm run format:check` – verify formatting
 
-TypeScript is compiled on‑the‑fly via `ts-node`. To build manually:
+TypeScript runs on the fly via `ts-node` during development. To check types:
 
 ```bash
-npx tsc
+npx tsc --noEmit
 ```
+
+Plain `npx tsc` does not rewrite the `@/` import aliases. A production build/start workflow still needs alias handling; see [SETUP.md](SETUP.md).
 
 ## 🔒 Security
 

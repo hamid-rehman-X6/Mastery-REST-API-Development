@@ -21,10 +21,8 @@ const { combine, timestamp, json, colorize, errors, align, printf } =
 // Define the transports array to hold the different logging transports
 const transports: winston.transport[] = [];
 
-// Define the logtail transport instance
-const logtail = new Logtail(config.LOGTAIL_SOURCE_TOKEN, {
-  endpoint: `http://${config.LOGTAIL_INGESTING_HOST}`,
-});
+// Only production uses remote logging; local development needs no Logtail account.
+let logtail: Logtail | undefined;
 
 if (config.NODE_ENV === 'production') {
   if (!config.LOGTAIL_SOURCE_TOKEN || !config.LOGTAIL_INGESTING_HOST) {
@@ -32,6 +30,9 @@ if (config.NODE_ENV === 'production') {
       'Logtail configuration is missing. Please check your environment variables.',
     );
   }
+  logtail = new Logtail(config.LOGTAIL_SOURCE_TOKEN, {
+    endpoint: `https://${config.LOGTAIL_INGESTING_HOST}`,
+  });
   transports.push(new LogtailTransport(logtail));
 }
 

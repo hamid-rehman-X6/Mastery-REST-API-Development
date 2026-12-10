@@ -121,7 +121,7 @@ const handleServerShutDown = async () => {
     await disconnectFromDatabase();
     logger.warn(`Server SHUTDOWN`);
 
-    await logtail.flush(); // Ensure all logs are sent before existing
+    await logtail?.flush(); // Flush remote logs when production logging is enabled.
     process.exit(0);
   } catch (error) {
     logger.error(`Error during server SHUTDOWN`, error);

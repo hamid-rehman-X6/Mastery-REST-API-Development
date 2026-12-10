@@ -14,17 +14,20 @@ dotenv.config();
 const config = {
   PORT: process.env.PORT || 3000,
   NODE_ENV: process.env.NODE_ENV,
-  WHITELIST_ORIGINS: ['http://localhost:3000'],
+  WHITELIST_ORIGINS: (process.env.WHITELIST_ORIGINS ?? 'http://localhost:3000')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean),
   MONGO_URI: process.env.MONGO_URI,
   LOG_LEVEL: process.env.LOG_LEVEL || 'info',
   JWT_ACCESS_SECRET: process.env.JWT_ACCESS_SECRET!,
   JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET!,
   ACCESS_TOKEN_EXPIRES: process.env.ACCESS_TOKEN_EXPIRES as ms.StringValue,
   REFRESH_TOKEN_EXPIRES: process.env.REFRESH_TOKEN_EXPIRES as ms.StringValue,
-  WHITELIST_ADMIN_MAILS: [
-    'hamidrehman1012@gmail.com',
-    'dev.mhr.codes@gmail.com',
-  ],
+  WHITELIST_ADMIN_MAILS: (process.env.WHITELIST_ADMIN_MAILS ?? '')
+    .split(',')
+    .map((email) => email.trim())
+    .filter(Boolean),
   defaultResLimit: 20,
   defaultResOffset: 0,
   CLOUDINARY_CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME!,
