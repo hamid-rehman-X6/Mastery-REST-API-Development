@@ -35,6 +35,9 @@ import type { CorsOptions } from 'cors';
  */
 const app = express();
 
+const PORT = Number(process.env.PORT || config.PORT || 3000);
+const HOST = '0.0.0.0';
+
 const corsOptions: CorsOptions = {
   origin(origin, callback) {
     if (
@@ -92,8 +95,8 @@ app.use(limiter);
 
     app.use('/api/v1', v1Routes);
 
-    app.listen(config.PORT, () => {
-      logger.info(`Server Running: http://localhost:${config.PORT}`);
+    app.listen(PORT, HOST, () => {
+      logger.info(`Server running on port ${PORT}`);
     });
   } catch (error) {
     logger.error('Failed to start the server', error);
