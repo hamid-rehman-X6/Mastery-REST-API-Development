@@ -99,7 +99,16 @@ Restart the development server after changing `.env`: nodemon currently watches 
 
 ## Production considerations
 
-The provided run command is for development. `package.json` currently has no `build` or `start` script. Plain `npx tsc` emits imports containing the `@/` alias, so `node dist/server.js` alone is not a complete production setup; configure alias rewriting or a suitable bundler/runtime before deploying.
+To build and run compiled JavaScript:
+
+```powershell
+npm run build
+npm start
+```
+
+The build runs `tsc && tsc-alias`: TypeScript emits JavaScript into `dist`, then `tsc-alias` rewrites `@/` imports to relative paths that Node.js can resolve. The `paths` setting in `tsconfig.json` helps TypeScript find source files; it does not rewrite emitted imports by itself. Keep using `npm run build` instead of plain `npx tsc` when preparing to run the compiled app.
+
+Build with development dependencies installed, since TypeScript and `tsc-alias` are build tools. A deployment runtime only needs `dist`, the production dependencies (`npm ci --omit=dev`), and its environment settings. Run `npm start` from the project directory so dotenv can find `.env` if you use a file for those settings. `npm start` uses the configured `NODE_ENV`; it does not set production mode automatically.
 
 With `NODE_ENV=production`, supply real Logtail credentials, configure your production origins, and use HTTPS because refresh-token cookies are marked secure. Keep secrets out of source control.
 

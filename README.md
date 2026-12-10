@@ -173,6 +173,8 @@ Returns basic status JSON `{ message, status, version, timestamp }`.
 ### Scripts
 
 - `npm run dev` – start server with hot reload
+- `npm run build` – compile TypeScript and rewrite path aliases in `dist`
+- `npm start` – run the compiled server (build first)
 - `npm run format` – format source with Prettier
 - `npm run format:check` – verify formatting
 
@@ -182,7 +184,7 @@ TypeScript runs on the fly via `ts-node` during development. To check types:
 npx tsc --noEmit
 ```
 
-Plain `npx tsc` does not rewrite the `@/` import aliases. A production build/start workflow still needs alias handling; see [SETUP.md](SETUP.md).
+Use `npm run build` followed by `npm start` to run compiled JavaScript. The build runs `tsc-alias` after TypeScript to replace `@/` imports with relative paths. Plain `npx tsc` only compiles TypeScript and leaves those aliases unchanged; see [SETUP.md](SETUP.md).
 
 ## 🔒 Security
 
